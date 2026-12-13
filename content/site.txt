@@ -1,0 +1,9 @@
+nom: Ayam Films
+villes: Marseille · Paris
+accroche: Des films de commande faits avec un regard de cinéma.
+email: ayam.films@gmail.com
+tel_fr: +33 7 74 38 25 54
+tel_dz: +213 7 91 81 19 24
+rdv:
+film_vedette: franceclat-desirables-futurs
+clients: Francéclat, Nations Unies Algérie, PNUD Algérie, Union européenne, AFP, Ateliers Médicis
