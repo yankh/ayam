@@ -1,14 +1,13 @@
 # Site Ayam Films
 
-Site statique, sans dépendance. `node build.mjs` génère le site dans `dist/`.
+Site statique, sans dépendance. `node build.mjs` écrit le site dans `dist/`.
+Cloudflare Pages : commande de build `node build.mjs`, dossier de sortie `dist`.
 
-## Ajouter ou modifier un projet
-1. Copier un fichier de `content/projets/` et changer son numéro (l'ordre d'affichage).
-2. Remplir les champs : titre, client, etiquette (Portrait, Institutionnel, Réseaux sociaux, Documentaire), annee, youtube (l'identifiant après `v=`), images, role, diffusion, resume.
-3. Sous la ligne `---`, écrire « Le besoin » et « Ce que nous avons fait ».
-4. Images : déposer dans `static/img/` deux versions WebP, `nom-800.webp` et `nom-1600.webp`, et écrire `nom` dans le champ images.
+## Ajouter un projet
+1. Créer `content/projets/NN-slug.md` (copier une fiche existante : titre, section commande|cinema, client, categorie, annee, duree, realisation, roles, video youtube:ID ou lien:URL, festivals séparés par ·, puis `---` et le texte).
+2. Déposer les photogrammes en webp (1400 px de large max) : `static/img/p/slug-1.webp`, `slug-2.webp`…
+3. `node build.mjs`.
 
-Les films d'auteur sont dans `content/cinema.txt`, une ligne par film. Les coordonnées et l'accroche sont dans `content/site.txt`.
-
-## Mise en ligne
-Cloudflare Pages, commande de build `node build.mjs`, dossier de sortie `dist`.
+## Ordre de l'accueil et miniatures
+`content/choix.json` : `accueil` (slugs dans l'ordre, le premier est en grand) et `miniature` (slug → nom d'image).
+La planche (`node outils/planche.mjs` → `dist-planche/`) permet de les choisir visuellement.
