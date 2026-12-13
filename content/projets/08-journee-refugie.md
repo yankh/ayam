@@ -8,5 +8,6 @@ realisation:
 roles: Réalisation, montage
 video: 
 festivals: 
+format: vertical
 ---
 

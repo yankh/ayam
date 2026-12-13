@@ -2,9 +2,9 @@ titre: Le Djinn à 7 têtes
 section: cinema
 client: Ateliers Médicis
 categorie: Fiction
-annee: 2026
-duree: En postproduction
-realisation: 
+annee: 2027
+duree: En développement
+realisation: Amira Louadah et Yanis Kheloufi
 roles: Réalisation
 video: 
 festivals: Résidence « Créations en cours » des Ateliers Médicis (Paris)

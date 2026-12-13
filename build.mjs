@@ -6,7 +6,9 @@ import { ROOT, loadSite, loadProjets, loadChoix } from "./lib/data.mjs";
 
 const OUT = path.join(ROOT, "dist");
 const site = loadSite();
-const projets = loadProjets();
+const tous = loadProjets();
+const projets = tous.filter((p) => p.images.length);
+for (const p of tous) if (!p.images.length) console.warn(`(sans images, non publié) ${p.slug}`);
 const choix = loadChoix();
 const bySlug = Object.fromEntries(projets.map((p) => [p.slug, p]));
 
@@ -17,12 +19,18 @@ const img = (name, alt = "", eager = false) =>
 const meta = (p) => [p.categorie, p.annee, p.duree].filter(Boolean).join(" | ");
 const roles = (p) => `<ul class="roles">${p.roles.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`;
 
+const ordered = (p) => [p.miniature, ...p.images.filter((i) => i !== p.miniature)];
+const vert = (p) => p.format === "vertical";
+const cover = (p, eager = false) => vert(p)
+  ? `<div class="strip">${ordered(p).slice(0, 3).map((n) => img(n, p.titre, eager)).join("")}</div>`
+  : img(p.miniature, p.titre, eager);
+const by = (p) => p.realisation ? `<p class="by">Réalisé par ${esc(p.realisation)}</p>` : "";
 const tile = (p) => `<a class="tile" href="/projets/${p.slug}/">
-  <div class="tile__img">${img(p.miniature, p.titre)}</div>
+  <div class="tile__img">${cover(p)}</div>
   <div class="tile__txt">
     ${roles(p)}
     <h3>${esc(p.titre)}</h3>
-    <p class="meta">${esc(meta(p))}${p.realisation ? `<br>Réalisé par ${esc(p.realisation)}` : ""}</p>
+    <p class="meta">${esc(meta(p))}</p>${by(p)}
   </div>
 </a>`;
 
@@ -47,7 +55,7 @@ function layout({ title, description, current = "", body }) {
 <meta property="og:description" content="${esc(desc)}">
 <meta name="theme-color" content="#0e0e0e">
 <link rel="icon" href="/logo.svg">
-<link rel="preload" href="/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/site.css">
 <script type="application/ld+json">${JSON.stringify({
     "@context": "https://schema.org",
@@ -91,8 +99,8 @@ pages["index.html"] = layout({
   <ul class="services">${SERVICES.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
 </section>
 <section class="feature">
-  ${player(first, img(first.miniature, first.titre, true)) || `<a href="/projets/${first.slug}/">${img(first.miniature, first.titre, true)}</a>`}
-  <div class="feature__txt">${roles(first)}<h2><a href="/projets/${first.slug}/">${esc(first.titre)}</a></h2><p class="meta">${esc(meta(first))}</p></div>
+  ${(!vert(first) && player(first, img(first.miniature, first.titre, true))) || `<a class="feature__img" href="/projets/${first.slug}/">${cover(first, true)}</a>`}
+  <div class="feature__txt">${roles(first)}<h2><a href="/projets/${first.slug}/">${esc(first.titre)}</a></h2><p class="meta">${esc(meta(first))}</p>${by(first)}</div>
 </section>
 <section class="grid">${rest.map((p) => tile(p)).join("")}</section>
 <p class="more"><a href="/projets/">Tous les projets</a><a href="/cinema/">Cinéma</a></p>`,
@@ -111,18 +119,18 @@ for (const [key, sec, titre, desc] of [
 }
 
 for (const p of projets) {
-  const six = [p.miniature, ...p.images.filter((i) => i !== p.miniature)].slice(0, 6);
+  const six = ordered(p).slice(0, vert(p) ? 5 : 6);
   const back = p.section === "cinema" ? ["/cinema/", "Cinéma"] : ["/projets/", "Tous les projets"];
   pages[`projets/${p.slug}/index.html`] = layout({
     title: p.titre,
     current: back[0],
     description: p.texte.slice(0, 155),
     body: `<article class="pj">
-  <div class="mosaic">${six.map((n, i) => img(n, `${p.titre}, photogramme ${i + 1}`, i < 3)).join("")}</div>
+  <div class="mosaic${vert(p) ? " mosaic--v" : ""}">${six.map((n, i) => img(n, `${p.titre}, photogramme ${i + 1}`, i < 3)).join("")}</div>
   <div class="pj__txt">
     <div class="pj__id">${roles(p)}
     <h1>${esc(p.titre)}</h1>
-    <p class="meta">${esc(meta(p))}${p.realisation ? `<br>Réalisé par ${esc(p.realisation)}` : ""}${p.client ? `<br>${esc(p.client)}` : ""}</p></div>
+    <p class="meta">${esc(meta(p))}${p.client ? `<br>${esc(p.client)}` : ""}</p>${by(p)}</div>
     <div class="pj__desc">    ${p.texte ? `<h2 class="lbl">${p.section === "cinema" ? "Synopsis" : "Description"}</h2>${paras(p.texte)}` : ""}
     ${p.festivals.length ? `<h2 class="lbl">${p.section === "cinema" ? "Festivals" : "Diffusion"}</h2><ul class="fest">${p.festivals.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
     ${p.lien ? `<h2 class="lbl">Lien de visionnage</h2><p><a href="${esc(p.lien)}">${esc(p.lien)}</a></p>` : ""}
@@ -143,7 +151,7 @@ pages["studio/index.html"] = layout({
   <p>Nous venons du documentaire de création. Les films que nous avons réalisés ou montés ont été montrés à Clermont-Ferrand, à Visions du Réel, au FIDMarseille et primés au Fespaco. Nous en gardons une méthode : prendre le temps d'écouter, filmer juste, ne rien promettre que l'image ne puisse tenir.</p>
   <p>Basés à Marseille et à Paris, nous tournons aussi en Algérie depuis près de dix ans, en français, en arabe et en anglais.</p>
   <div class="people">
-    <div><h2>Amira Louadah</h2><p class="todo">Bio à venir.</p></div>
+    <div><h2>Amira Louadah</h2><p>Artiste et designer, diplômée de l'ENSCI-Les Ateliers à Paris. Son travail en vidéo, photographie et performance interroge la ville, les corps qui l'habitent et les formes de contrôle et de résistance. Son film L'Arche a reçu le prix Renaud Victor au FIDMarseille 2022. Elle a présenté son travail à la Sharjah Art Foundation, à la London School of Economics et à Pôle Pixel.</p></div>
     <div><h2>Yanis Kheloufi</h2><p>Réalisateur, monteur et chef opérateur, né à Alger. Ses documentaires ont été montrés à Clermont-Ferrand et à Premiers Plans ; il a monté Le Dernier Camarade et Khamsinette, Poulain d'or au Fespaco 2025.</p></div>
   </div>
 </section>`,
@@ -159,7 +167,7 @@ pages["contact/index.html"] = layout({
 pages["mentions-legales/index.html"] = layout({
   title: "Mentions légales",
   body: `<section class="txt"><h1 class="pt">Mentions légales</h1>
-  <p class="todo">Éditeur du site : à compléter (entreprise individuelle, SIREN, adresse).</p>
+  <p>Éditeur et directeur de la publication : Yanis Kheloufi. Contact : <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>.</p>
   <p>Hébergement : Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis.</p>
   <p>Ce site ne dépose aucun cookie. Les vidéos YouTube ne se chargent que si vous cliquez sur « Lire ».</p></section>`,
 });

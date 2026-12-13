@@ -4,7 +4,7 @@ client: Dima Cinema
 categorie: Documentaire
 annee: 
 duree: En postproduction
-realisation: 
+realisation: Amira Louadah et Yanis Kheloufi
 roles: Réalisation
 video: 
 festivals: Atelier Ramchet 3in de Dima Cinema

@@ -4,7 +4,7 @@ client:
 categorie: Docu-fiction
 annee: 2022
 duree: 10 min
-realisation: 
+realisation: Amira Louadah
 roles: Réalisation
 video: youtube:o7YkhhPnFiE
 festivals: Prix Renaud Victor, FIDMarseille 2022 · Lab Competition, Clermont-Ferrand 2023 · RIDM · Camden Film Festival · Sharjah Film Platform 2023
